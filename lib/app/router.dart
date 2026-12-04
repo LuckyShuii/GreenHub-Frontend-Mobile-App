@@ -15,6 +15,8 @@ import '../features/settings/screens/password_edit_screen.dart';
 import '../features/settings/screens/profile_edit_screen.dart';
 import '../features/settings/screens/profile_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
+import '../features/sorting_guide/data/sorting_guide_api_service.dart';
+import '../features/sorting_guide/screens/sorting_guide_screen.dart';
 import '../shared/screens/page_under_construction_screen.dart';
 
 class AppRoutes {
@@ -45,6 +47,7 @@ const Set<String> _publicRoutes = <String>{
 GoRouter createAppRouter(
   AuthSession authSession, {
   String initialLocation = AppRoutes.landing,
+  SortingGuideApiService? sortingGuideApiService,
 }) {
   final GlobalKey<NavigatorState> homeNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -115,9 +118,15 @@ GoRouter createAppRouter(
             _constructionRoute(path),
         ],
       ),
+      GoRoute(
+        path: AppRoutes.sortingGuide,
+        builder: (context, state) => SortingGuideScreen(
+          authSession: authSession,
+          apiService: sortingGuideApiService,
+        ),
+      ),
       for (final String path in <String>[
         AppRoutes.seasonalVegetables,
-        AppRoutes.sortingGuide,
         AppRoutes.community,
       ])
         _constructionRoute(path),

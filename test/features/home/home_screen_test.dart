@@ -17,6 +17,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_auth.dart';
+import '../../support/fake_sorting_guide.dart';
 
 void main() {
   late FakeAuthApiService api;
@@ -99,6 +100,7 @@ void main() {
     final GoRouter router = createAppRouter(
       session,
       initialLocation: initialLocation,
+      sortingGuideApiService: FakeSortingGuideApiService(),
     );
     addTearDown(router.dispose);
 
@@ -271,7 +273,6 @@ void main() {
 
   for (final String route in <String>[
     AppRoutes.seasonalVegetables,
-    AppRoutes.sortingGuide,
     AppRoutes.community,
     AppRoutes.map,
     AppRoutes.wasteScan,
@@ -867,7 +868,6 @@ void main() {
 
   for (final MapEntry<String, String> entry in <String, String>{
     'Légumes de saison': AppRoutes.seasonalVegetables,
-    'Guide de tri': AppRoutes.sortingGuide,
     'Les posts de la communauté': AppRoutes.community,
   }.entries) {
     testWidgets('opens ${entry.key} and returns home', (
@@ -880,6 +880,43 @@ void main() {
       await checkDestinationAndReturn(tester, router, entry.value);
     });
   }
+
+  testWidgets('opens the sorting guide and returns home', (
+    WidgetTester tester,
+  ) async {
+    final GoRouter router = await pumpHome(tester, await signedInSession());
+    await tester.ensureVisible(find.text('Guide de tri'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guide de tri'));
+    await tester.pumpAndSettle();
+
+    expect(currentRoute(router), AppRoutes.sortingGuide);
+    expect(find.text('Apprendre à mieux trier!'), findsOneWidget);
+    expect(find.text('Conseil n°1'), findsOneWidget);
+    expect(find.text('Page en construction ⚙️'), findsNothing);
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(currentRoute(router), AppRoutes.home);
+    expect(find.text('Ada'), findsOneWidget);
+  });
+
+  testWidgets('protects the sorting guide without a session', (
+    WidgetTester tester,
+  ) async {
+    final AuthSession session = AuthSession(
+      authApiService: api,
+      tokenStorage: storage,
+    );
+    final GoRouter router = await pumpHome(
+      tester,
+      session,
+      initialLocation: AppRoutes.sortingGuide,
+    );
+
+    expect(currentRoute(router), AppRoutes.landing);
+    expect(find.text('Apprendre à mieux trier!'), findsNothing);
+  });
 
   for (final MapEntry<String, String> entry in <String, String>{
     'Carte': AppRoutes.map,
