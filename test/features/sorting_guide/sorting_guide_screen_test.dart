@@ -105,6 +105,15 @@ void main() {
     );
   }
 
+  testWidgets('advice list does not stretch or glow on overscroll', (
+    WidgetTester tester,
+  ) async {
+    await pumpGuide(tester);
+
+    expect(find.byType(StretchingOverscrollIndicator), findsNothing);
+    expect(find.byType(GlowingOverscrollIndicator), findsNothing);
+  });
+
   testWidgets('first visit only shows the first advice question', (
     WidgetTester tester,
   ) async {

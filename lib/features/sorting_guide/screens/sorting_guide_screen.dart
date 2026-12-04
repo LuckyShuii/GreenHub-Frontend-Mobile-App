@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../shared/services/app_notification_service.dart';
+import '../../../shared/utils/no_overscroll_scroll_behavior.dart';
 import '../../../shared/widgets/app_notification_host_widget.dart';
 import '../../auth/data/auth_api_service.dart';
 import '../../auth/data/auth_session.dart';
@@ -222,19 +223,22 @@ class _SortingGuideScreenState extends State<SortingGuideScreen> {
         _adviceCard(answered),
       _bottomCard(state),
     ];
-    return ListView.separated(
-      controller: _scrollController,
-      padding: EdgeInsets.fromLTRB(
-        SortingGuideSizes.pageInset,
-        0,
-        SortingGuideSizes.pageInset,
-        SortingGuideSizes.pageBottomInset +
-            MediaQuery.paddingOf(context).bottom,
+    return ScrollConfiguration(
+      behavior: const NoOverscrollScrollBehavior(),
+      child: ListView.separated(
+        controller: _scrollController,
+        padding: EdgeInsets.fromLTRB(
+          SortingGuideSizes.pageInset,
+          0,
+          SortingGuideSizes.pageInset,
+          SortingGuideSizes.pageBottomInset +
+              MediaQuery.paddingOf(context).bottom,
+        ),
+        itemCount: cards.length,
+        separatorBuilder: (context, index) =>
+            SizedBox(height: SortingGuideSizes.cardGap),
+        itemBuilder: (context, index) => cards[index],
       ),
-      itemCount: cards.length,
-      separatorBuilder: (context, index) =>
-          SizedBox(height: SortingGuideSizes.cardGap),
-      itemBuilder: (context, index) => cards[index],
     );
   }
 
