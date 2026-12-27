@@ -136,7 +136,7 @@ callbacks et ne dépendent ni de la session ni du routeur.
 | `EcoProgressCardWidget` | `lib/features/home/widgets/eco_progress_card_widget.dart` | Carte verte avec les valeurs statiques de la maquette. Aucune gestion des niveaux ni requête API. |
 | `HomeBottomNavigationWidget` | `lib/features/home/widgets/home_bottom_navigation_widget.dart` | Reçoit `onMap` et `onScan` asynchrones, `destination` et `enabled`. Anime uniquement le rond vert et son ombre derrière les trois icônes fixes, qui restent visibles; les gestes courts ou annulés recentrent sans navigation. |
 | `HomeNavigationShellWidget` | `lib/features/home/widgets/home_navigation_shell_widget.dart` | Reçoit `child`, `destination`, les callbacks asynchrones et `isActive`. Porte une seule instance de la barre entre l'accueil, la carte et le scan; annule son temporisateur à chaque changement de destination ou destruction. |
-| `PageUnderConstructionScreen` | `lib/shared/screens/page_under_construction_screen.dart` | Écran partagé par les six destinations provisoires; reçoit `onBack` et affiche « Page en construction ⚙️ ». |
+| `PageUnderConstructionScreen` | `lib/shared/screens/page_under_construction_screen.dart` | Écran partagé par les destinations provisoires; reçoit `onBack` et affiche « Page en construction ⚙️ ». |
 
 Les tokens globaux restent dans `lib/shared/theme/`. Les variantes spécifiques
 à la maquette sont dans `lib/features/home/theme/`: `HomeColors`, `HomeSizes`,
@@ -175,3 +175,34 @@ session annule une sélection en cours. Les animations désactivées dans les
 réglages d'accessibilité masquent directement la barre après les deux secondes,
 sans translation.
 Les durées restent centralisées dans `HomeSizes`.
+
+## Guide de tri
+
+Maquette Figma « Waste guide -main » (SCRUM-134), dans `lib/features/sorting_guide/`.
+`SortingGuideScreen` est branché sur la route privée `/sorting-guide` et
+consomme l'API `GET /api/sorting-guide` et
+`POST /api/sorting-guide/questions/{id}/answer` via
+`SortingGuideApiService` et `AuthSession.authorizedCall`.
+
+| Composant | Fichier | Rôle et paramètres |
+|---|---|---|
+| `SortingGuideScreen` | `lib/features/sorting_guide/screens/sorting_guide_screen.dart` | Reçoit `authSession`, `apiService` (optionnel, pour les tests) et `revealDuration` (2,5 s par défaut). Affiche les conseils déjà obtenus puis la question du jour, défile jusqu'en bas et gère le chargement, l'erreur avec « Réessayer », l'attente du lendemain, la fin du parcours et le code postal manquant. |
+| `SortingGuideHeaderWidget` | `lib/features/sorting_guide/widgets/sorting_guide_header_widget.dart` | Bouton retour 60×60 (`back_chevron.svg`), titre « Guide de tri » et sous-titre. Reçoit `onBack`. |
+| `QuestionCardWidget` | `lib/features/sorting_guide/widgets/question_card_widget.dart` | Carte « Conseil n°X » avec la question et ses choix. `question`, `onAnswer`, `selectedAnswerId` (envoi en cours, choix verrouillés) et `correctAnswerId` (correction vert/rouge). |
+| `AnswerOptionWidget` | `lib/features/sorting_guide/widgets/answer_option_widget.dart` | Choix de réponse. `body` (gras Markdown `**…**` rendu en gras), `state` (`idle`, `selected`, `correct`, `wrong`) et `onTap`. Une fois corrigé, le texte est affiché sans gras, comme sur la maquette. |
+| `AdviceCardWidget` | `lib/features/sorting_guide/widgets/advice_card_widget.dart` | Carte de conseil ou de message d'état. `title`, `body`, `action` (optionnel). |
+
+Comportement :
+- Un conseil par jour (calendrier Europe/Paris, vérifié par le serveur).
+  Après une réponse, la correction s'affiche avec une notification de réussite
+  (« +X XP ») ou d'échec, puis laisse place à la carte du conseil, que la
+  réponse soit juste ou fausse.
+- Le commentaire `Titre — Corps` est découpé par `AdviceText` en
+  « Conseil n°X - Titre » et corps.
+- Les questions sont filtrées par département, à partir du code postal du profil.
+
+Tokens dédiés dans `lib/features/sorting_guide/theme/` : `SortingGuideColors`,
+`SortingGuideSizes` et `SortingGuideTextStyles`. Les icônes Figma
+`sorting_guide_checkbox*.svg` et `sorting_guide_cross_line.svg` sont embarquées
+sans modification; la croix est composée de deux traits superposés comme dans
+la maquette.
